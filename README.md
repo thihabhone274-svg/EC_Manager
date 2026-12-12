@@ -96,3 +96,30 @@ The current implementation is concentrated in `main.dart`. Splitting it into mod
 ## Repository preparation
 
 The upload excludes Gradle caches, machine-specific SDK paths, generated plugin registration, IDE files, and private database/signing files. Launcher icon configuration is Android-only. The original application workflow is preserved for subsequent improvements.
+
+## Engineering portfolio — local data and payment correctness
+
+### System reasoning
+
+The app explores a local-first workflow: Flutter UI → Dart application logic → SQLite data operations → updated screen. Student, subject/session and payment records are related; consistent identifiers and transactions are important when multiple related records change together.
+
+SQLite avoids hosted backend setup and network dependence for the current scope. It does not automatically provide multi-device synchronization or a shared database. These are separate architectural requirements, not missing features that must be added to V1.
+
+### Investigation: payment state
+
+A useful conceptual model for each charge is outstanding amount = amount due − payments applied. A positive balance is outstanding, zero is settled, and a negative balance indicates a surplus that must have an explicit business rule. Partial payments, carried amounts, corrections and rounding should be tested against the actual implementation before assuming this conceptual model matches every code path.
+
+### Quality and refactoring roadmap (proposed)
+
+| Concern | Proposed verification |
+| --- | --- |
+| Payment calculations | Unpaid, partial, exact, overpayment, correction and rounding cases |
+| Data integrity | Duplicate roll numbers, invalid values, related-record consistency and transaction rollback |
+| Persistence | Restart and schema-upgrade scenarios with fictional records |
+| Usability | Bulk payment entry, clear state labels and recovery from accidental actions |
+| Maintainability | Extract domain models, calculation logic, SQLite repository and screens in small behavior-preserving steps |
+| Release readiness | Android build verification, app identity, release signing and data-handling review |
+
+Document expected and actual results before labeling tests as passed. The current application is a learning project; the roadmap does not imply that these tests or refactors have been completed.
+
+Related projects: [Wave Wise](https://github.com/thihabhone274-svg/wave-wise) · [Dental Clinic V1](https://github.com/thihabhone274-svg/dental-clinic-v1).
